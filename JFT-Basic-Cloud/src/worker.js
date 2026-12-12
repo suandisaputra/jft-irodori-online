@@ -65,6 +65,12 @@ async function tokenHash(token) {
   );
 }
 
+function makeClassCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+
 async function currentUser(req, env) {
   const token = req.headers
     .get('authorization')
@@ -165,7 +171,7 @@ async function handle(req, env) {
     return json({ ok: true, service: 'JFT-Basic A2' });
   }
 
- // PEMBUATAN ADMIN UTAMA
+  // PEMBUATAN ADMIN UTAMA
   if (path === '/api/setup-admin' && req.method === 'POST') {
     const b = await req.json();
 
@@ -255,12 +261,12 @@ async function handle(req, env) {
 
     } catch (error) {
       console.error('Gagal membuat Admin:', error);
-
       return json({
         error: 'DETAIL: ' + String(error?.message || error)
       }, 500);
     }
   }
+
   // PENDAFTARAN GURU
   if (path === '/api/register-teacher' && req.method === 'POST') {
     const b = await req.json();
@@ -288,7 +294,6 @@ async function handle(req, env) {
         username,
         await hashPassword(password)
       ).run();
-
     } catch {
       return json({
         error: 'Username sudah digunakan. Silakan pilih username lain.'
@@ -301,49 +306,68 @@ async function handle(req, env) {
     });
   }
 
-  // PENDAFTARAN SISWA
+  // PENDAFTARAN SISWA DENGAN KODE KELAS
   if (path === '/api/register' && req.method === 'POST') {
     const b = await req.json();
 
     const name = clean(b.name);
     const username = clean(b.username, 40).toLowerCase();
     const password = String(b.password || '');
-
-    if (!env.STUDENT_JOIN_CODE || b.joinCode !== env.STUDENT_JOIN_CODE) {
-      return json({
-        error: 'Kode kelas salah. Minta kode kepada guru.'
-      }, 403);
-    }
+    const joinCode = clean(b.joinCode, 20).toUpperCase();
 
     if (
       !name ||
       !/^[a-z0-9._-]{3,40}$/.test(username) ||
-      password.length < 8
+      password.length < 8 ||
+      !joinCode
     ) {
       return json({
-        error: 'Nama wajib diisi, username 3-40 karakter, dan kata sandi minimal 8 karakter.'
+        error: 'Lengkapi nama, username, kata sandi minimal 8 karakter, dan kode kelas.'
       }, 400);
     }
 
-    try {
-      await env.DB.prepare(`
-        INSERT INTO users(name,username,password_hash,role)
-        VALUES(?,?,?,'student')
-      `).bind(
-        name,
-        username,
-        await hashPassword(password)
-      ).run();
+    const classInfo = await env.DB.prepare(`
+      SELECT id, name
+      FROM classes
+      WHERE code = ?
+        AND status = 'active'
+    `).bind(joinCode).first();
 
-    } catch {
+    if (!classInfo) {
       return json({
-        error: 'Username sudah digunakan. Pilih username lain.'
+        error: 'Kode kelas tidak ditemukan atau kelas sudah tidak aktif.'
+      }, 403);
+    }
+
+    try {
+      const passwordHash = await hashPassword(password);
+
+      // Kedua proses dijalankan dalam satu batch database.
+      await env.DB.batch([
+        env.DB.prepare(`
+          INSERT INTO users(name,username,password_hash,role,status)
+          VALUES(?,?,?,'student','active')
+        `).bind(name, username, passwordHash),
+
+        env.DB.prepare(`
+          INSERT INTO class_members(class_id,user_id)
+          SELECT ?, id
+          FROM users
+          WHERE username = ?
+            AND role = 'student'
+        `).bind(classInfo.id, username)
+      ]);
+
+    } catch (error) {
+      console.error('Pendaftaran siswa gagal:', error);
+      return json({
+        error: 'Pendaftaran gagal. Username mungkin sudah digunakan.'
       }, 409);
     }
 
     return json({
       ok: true,
-      message: 'Akun siswa berhasil dibuat. Silakan login.'
+      message: `Pendaftaran berhasil. Anda terdaftar di kelas ${classInfo.name}. Silakan login.`
     });
   }
 
@@ -548,6 +572,132 @@ async function handle(req, env) {
       message: status === 'active'
         ? 'Guru berhasil disetujui.'
         : 'Pendaftaran guru ditolak.'
+    });
+  }
+
+  // DAFTAR KELAS - ADMIN SAJA
+  if (path === '/api/admin/classes' && req.method === 'GET') {
+    if (user.role !== 'admin') {
+      return json({ error: 'Khusus Admin.' }, 403);
+    }
+
+    const rows = await env.DB.prepare(`
+      SELECT
+        classes.id,
+        classes.name,
+        classes.code,
+        classes.status,
+        classes.created_at,
+        COUNT(class_members.id) AS student_count
+      FROM classes
+      LEFT JOIN class_members
+        ON class_members.class_id = classes.id
+      GROUP BY classes.id
+      ORDER BY classes.id DESC
+    `).all();
+
+    return json({
+      classes: rows.results
+    });
+  }
+
+  // BUAT KELAS BARU - ADMIN SAJA
+  if (path === '/api/admin/classes' && req.method === 'POST') {
+    if (user.role !== 'admin') {
+      return json({ error: 'Khusus Admin.' }, 403);
+    }
+
+    const b = await req.json();
+    const name = clean(b.name, 80);
+
+    if (!name) {
+      return json({
+        error: 'Nama kelas wajib diisi.'
+      }, 400);
+    }
+
+    try {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const code = makeClassCode();
+
+        try {
+          const result = await env.DB.prepare(`
+            INSERT INTO classes(name,code,created_by,status)
+            VALUES(?,?,?,'active')
+          `).bind(name, code, user.id).run();
+
+          return json({
+            ok: true,
+            message: 'Kelas berhasil dibuat.',
+            class: {
+              id: result.meta.last_row_id,
+              name,
+              code,
+              status: 'active'
+            }
+          });
+        } catch (error) {
+          const existing = await env.DB.prepare(
+            'SELECT id FROM classes WHERE code = ?'
+          ).bind(code).first();
+
+          if (!existing) throw error;
+        }
+      }
+
+      return json({
+        error: 'Kode kelas gagal dibuat. Silakan coba lagi.'
+      }, 500);
+
+    } catch (error) {
+      console.error('Gagal membuat kelas:', error);
+      return json({
+        error: 'Gagal membuat kelas: ' + String(error?.message || error)
+      }, 500);
+    }
+  }
+
+  // DAFTAR SISWA DALAM KELAS - ADMIN SAJA
+  if (path === '/api/admin/class-students' && req.method === 'GET') {
+    if (user.role !== 'admin') {
+      return json({ error: 'Khusus Admin.' }, 403);
+    }
+
+    const classId = Number(url.searchParams.get('classId'));
+
+    if (!Number.isInteger(classId) || classId <= 0) {
+      return json({
+        error: 'ID kelas tidak valid.'
+      }, 400);
+    }
+
+    const classInfo = await env.DB.prepare(`
+      SELECT id,name,code,status
+      FROM classes
+      WHERE id = ?
+    `).bind(classId).first();
+
+    if (!classInfo) {
+      return json({
+        error: 'Kelas tidak ditemukan.'
+      }, 404);
+    }
+
+    const rows = await env.DB.prepare(`
+      SELECT
+        users.id,
+        users.name,
+        users.username,
+        class_members.joined_at
+      FROM class_members
+      JOIN users ON users.id = class_members.user_id
+      WHERE class_members.class_id = ?
+      ORDER BY users.name ASC
+    `).bind(classId).all();
+
+    return json({
+      class: classInfo,
+      students: rows.results
     });
   }
 
