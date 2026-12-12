@@ -1,38 +1,84 @@
 name: Build and Deploy JFT Irodori Online
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Find project folder
+        id: project
+        shell: bash
+        run: |
+          FILE=$(find . -type f -name wrangler.toml -not -path './.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "wrangler.toml tidak ditemukan"
+            find . -maxdepth 4 -type f | sort
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          if [ "$DIR" = "." ]; then DIR="."; fi
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Folder proyek: $DIR"
+
+      - name: Check project files
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          test -f src/questions.json
+          test -f src/worker.js
+          test -f public/index.html
+          test -f wrangler.toml
+          test -f migrations/0001_init.sql
+          test -f package.json
+          echo "Semua file proyek ditemukan."
+
       - name: Check question bank JSON
-        run: node -e "JSON.parse(require('fs').readFileSync('src/questions.json','utf8')); console.log('Question bank JSON OK')"
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('src/questions.json','utf8')); console.log('Question bank JSON OK')"
+
       - name: Check Worker JavaScript syntax
+        working-directory: ${{ steps.project.outputs.dir }}
         run: node --check src/worker.js
-      - name: Check required project files
-        run: test -f public/index.html && test -f wrangler.toml && test -f migrations/0001_init.sql && test -f package.json
+
   deploy:
     needs: build
     if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+
+      - name: Find project folder
+        id: project
+        shell: bash
+        run: |
+          FILE=$(find . -type f -name wrangler.toml -not -path './.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "wrangler.toml tidak ditemukan"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare Workers
+        working-directory: ${{ steps.project.outputs.dir }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
