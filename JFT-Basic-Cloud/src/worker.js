@@ -21,8 +21,28 @@ async function currentUser(req, env) {
 }
 async function createSession(user, env) {
   const token = enc(crypto.getRandomValues(new Uint8Array(32)));
-  await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(await tokenHash(token), user.id, Math.floor(Date.now()/1000)+60*60*24*30).run();
-  return { token, user: {id:user.id, name:user.name, username:user.username, role:user.role} };
+
+  await env.DB.prepare(
+    'INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)'
+  ).bind(
+    await tokenHash(token),
+    user.id,
+    Math.floor(Date.now()/1000)+60*60*24*30
+  ).run();
+
+  const admin = await env.DB.prepare(
+    'SELECT user_id FROM admin_users WHERE user_id=?'
+  ).bind(user.id).first();
+
+  return {
+    token,
+    user: {
+      id:user.id,
+      name:user.name,
+      username:user.username,
+      role:admin ? 'admin' : user.role
+    }
+  };
 }
 function publicQuestion(q, i) { return {id:i, section:q[0], prompt:q[1], text:q[2], choices:q.slice(3,7)}; }
 async function handle(req, env) {
