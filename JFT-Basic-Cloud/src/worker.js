@@ -99,6 +99,15 @@ if (path === '/api/setup-admin' && req.method === 'POST') {
   return json({ok:true,message:'Admin utama berhasil dibuat.'});
 }
   if (path === '/api/register' && req.method === 'POST') {
+    // KODE PENDAFTARAN GURU
+if (path === '/api/register-teacher' && req.method === 'POST') {
+  // isi kode guru
+}
+
+// KODE PENDAFTARAN SISWA
+if (path === '/api/register' && req.method === 'POST') {
+  // isi kode siswa yang lama
+}
     const b=await req.json(), name=clean(b.name), username=clean(b.username,40).toLowerCase(), password=String(b.password||'');
     if (!env.STUDENT_JOIN_CODE || b.joinCode !== env.STUDENT_JOIN_CODE) return json({error:'Kode kelas salah. Minta kode kepada guru.'},403);
     if (!name || !/^[a-z0-9._-]{3,40}$/.test(username) || password.length<8) return json({error:'Nama wajib diisi, username 3-40 karakter, kata sandi minimal 8 karakter.'},400);
