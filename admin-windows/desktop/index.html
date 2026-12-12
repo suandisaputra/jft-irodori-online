@@ -101,12 +101,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
       <button class="danger" onclick="logout()">Keluar</button>
     </div>
 
-    <nav>
-      <button class="active" data-tab="summary" onclick="showTab('summary',this)">Ringkasan</button>
-      <button data-tab="classes" onclick="showTab('classes',this)">Kelola Kelas</button>
-      <button data-tab="teachers" onclick="showTab('teachers',this)">Pendaftaran Guru</button>
-      <button data-tab="results" onclick="showTab('results',this)">Hasil Ujian</button>
-    </nav>
+   <nav>
+  <button type="button" class="active" onclick="showTab('summary',this)">Ringkasan</button>
+  <button type="button" onclick="showTab('classes',this)">Kelola Kelas</button>
+  <button type="button" onclick="showTab('teachers',this)">Pendaftaran Guru</button>
+  <button type="button" onclick="showTab('results',this)">Hasil Ujian</button>
+</nav>
 
     <section id="tab-summary" class="tab">
       <div class="panel">
@@ -271,16 +271,35 @@ async function login(){
   }
 }
 
-function showTab(name,button){
-  document.querySelectorAll('.tab').forEach(el=>el.classList.add('hidden'));
-  $('tab-'+name).classList.remove('hidden');
+function showTab(name, button) {
+  const allowed = ['summary', 'classes', 'teachers', 'results'];
 
-  document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active'));
-  if(button) button.classList.add('active');
+  if (!allowed.includes(name)) return;
 
-  if(name==='classes') loadClasses();
-  if(name==='teachers') loadTeachers();
-  if(name==='results') loadSummary();
+  document.querySelectorAll('#dashboard .tab').forEach(tab => {
+    tab.classList.add('hidden');
+  });
+
+  const target = document.getElementById('tab-' + name);
+
+  if (!target) {
+    alert('Bagian menu ' + name + ' tidak ditemukan.');
+    return;
+  }
+
+  target.classList.remove('hidden');
+
+  document.querySelectorAll('#dashboard nav button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  if (button) {
+    button.classList.add('active');
+  }
+
+  if (name === 'classes') loadClasses();
+  if (name === 'teachers') loadTeachers();
+  if (name === 'results') loadSummary();
 }
 
 async function refreshAll(){
