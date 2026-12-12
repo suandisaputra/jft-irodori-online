@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JFT-Basic A2 • Admin Utama</title>
+<style>
+:root{--g:#174b3a;--mint:#e8f3ed;--ink:#20312a;--muted:#68766f;--line:#dce6df;--bg:#f4f7f5;--red:#a33;--gold:#b58a36}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}.top{background:var(--g);color:#fff;padding:22px 28px}.top h1{margin:4px 0;font-size:24px}.top p{margin:0;opacity:.85}.wrap{max-width:1120px;margin:auto;padding:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #173c2910}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:var(--mint);border-radius:12px;padding:14px}.stat b{display:block;font-size:25px;color:var(--g)}label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:4px 0 10px}button{border:0;background:var(--g);color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer}button.secondary{background:#edf3ef;color:var(--g);border:1px solid var(--line)}button.danger{background:#fff0ee;color:#9b2929;border:1px solid #f0d2cf}button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#fff;color:var(--g);border:1px solid var(--line)}.tab.active{background:var(--g);color:#fff}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.pill{display:inline-block;border-radius:99px;background:var(--mint);color:var(--g);padding:4px 8px;font-size:11px;font-weight:700}.pill.pending{background:#fff4d8;color:#765a13}.pill.rejected{background:#fff0ee;color:#9b2929}.message{padding:10px;border-radius:9px;margin:10px 0}.error{background:#fff0ee;color:#9b2929}.success{background:#e8f3ed;color:#174b3a}.notice{background:#fff8e7;border:1px solid #ead9a9;color:#695321;padding:12px;border-radius:10px}.empty{padding:18px;text-align:center;color:var(--muted)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.top{padding:18px}}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><small>PANEL PENGELOLA • KHUSUS PEMILIK SISTEM</small><h1>JFT-Basic A2 Admin</h1><p>Panel kendali Cloudflare — server online tetap berjalan saat laptop mati.</p></header>
+<main class="wrap">
+<section id="loginPanel" class="panel">
+  <h2>Hubungkan ke server JFT-Basic A2</h2>
+  <p class="muted">Masukkan alamat Worker Cloudflare dan akun admin utama. Kata sandi tidak disimpan di aplikasi.</p>
+  <label>Alamat server (Worker URL)</label><input id="serverUrl" placeholder="https://nama-worker.nama-akun.workers.dev" autocomplete="url">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div><label>Username admin</label><input id="username" autocomplete="username" placeholder="username admin"></div>
+    <div><label>Kata sandi admin</label><input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi"></div>
+  </div>
+  <button id="loginButton" onclick="login()">Masuk ke panel admin</button><div id="loginMessage" aria-live="polite"></div>
+  <p class="small muted">Gunakan akun yang dibuat melalui menu “Pengaturan awal admin utama” di aplikasi JFT-Basic A2 online. Akun guru biasa tidak dapat masuk ke panel ini.</p>
+</section>
+<section id="dashboard" class="hidden">
+  <div class="panel row between"><div><b id="adminName">Admin utama</b><div class="muted small" id="serverLabel"></div></div><div class="row"><button class="secondary" onclick="refreshAll()">Muat ulang</button><button class="danger" onclick="logout()">Keluar</button></div></div>
+  <div class="grid" style="margin-bottom:15px">
+    <div class="stat"><b id="studentCount">—</b><span>Siswa aktif</span></div>
+    <div class="stat"><b id="teacherCount">—</b> <span>Guru aktif</span></div>
+    <div class="stat"><b id="pendingCount">—</b><span>Menunggu persetujuan</span></div>
+    <div class="stat"><b id="examCount">—</b><span>Ujian terkumpul</span></div>
+  </div>
+  <nav class="tabs"><button class="tab active" data-tab="approvals" onclick="showTab('approvals')">Persetujuan guru</button><button class="tab" data-tab="accounts" onclick="showTab('accounts')">Akun pengguna</button><button class="tab" data-tab="results" onclick="showTab('results')">Hasil ujian</button></nav>
+  <section id="approvals" class="panel"><div class="row between"><h2>Pendaftaran guru</h2><span class="pill pending">Perlu tindakan admin</span></div><p class="muted">Guru baru hanya dapat login setelah disetujui admin utama.</p><div id="pendingTeachers">Memuat...</div></section>
+  <section id="accounts" class="panel hidden"><h2>Daftar akun</h2><p class="muted small">Menampilkan hingga 500 akun terbaru. Kata sandi tidak pernah ditampilkan.</p><div class="scroll" id="usersTable">Memuat...</div></section>
+  <section id="results" class="panel hidden"><h2>Hasil ujian terbaru</h2><div class="scroll" id="resultsTable">Memuat...</div></section>
+  <div class="notice small">Panel ini mengelola layanan online Cloudflare. Panel bukan server lokal dan tidak perlu dibiarkan menyala. Perubahan soal/bank materi belum tersedia di panel ini; fitur tersebut memerlukan modul pengelolaan materi tersendiri.</div>
+</section>
+</main>
+<script>
+let base='', token='', me=null;
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalizeUrl(v){return String(v||'').trim().replace(/\/+$/,'');}
+function message(el,text,kind='error'){el.className='message '+kind;el.textContent=text;}
+async function api(path,method='GET',body){const r=await fetch(base+'/api'+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;}
+async function login(){const btn=$('loginButton');btn.disabled=true;$('loginMessage').textContent='';try{base=normalizeUrl($('serverUrl').value);if(!/^https:\/\//i.test(base))throw new Error('Alamat server harus diawali https://');localStorage.setItem('jftAdminServer',base);const d=await api('/login','POST',{username:$('username').value,password:$('password').value});if(!d.user||d.user.role!=='teacher'||!d.user.isAdmin){token='';throw new Error('Akun ini bukan admin utama. Gunakan akun admin utama.');}token=d.token;me=d.user;$('password').value='';$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('adminName').textContent='Admin utama • '+me.name;$('serverLabel').textContent=base;await refreshAll();}catch(e){message($('loginMessage'),e.message)}finally{btn.disabled=false;}}
+async function refreshAll(){try{const [summary,teachers,users]=await Promise.all([api('/admin/summary'),api('/admin/teachers'),api('/admin/users')]);$('studentCount').textContent=summary.students??0;$('examCount').textContent=summary.exams??0;$('teacherCount').textContent=users.users.filter(x=>x.role==='teacher'&&x.status==='active'&&!isAdminUser(x)).length;$('pendingCount').textContent=teachers.teachers.length;renderPending(teachers.teachers);renderUsers(users.users);renderResults(summary.results||[]);}catch(e){alert('Gagal memuat data: '+e.message);if(/login|401|token/i.test(e.message))logout();}}
+function isAdminUser(u){return me&&u.id===me.id;}
+function renderPending(items){$('pendingTeachers').innerHTML=items.length?items.map(t=>`<div class="row between" style="border-bottom:1px solid var(--line);padding:12px 0"><div><b>${esc(t.name)}</b><div class="muted small">@${esc(t.username)} • ID ${t.id}</div></div><div class="row"><button onclick="decide(${t.id},'approve')">Setujui</button><button class="danger" onclick="decide(${t.id},'reject')">Tolak</button></div></div>`).join(''):'<div class="empty">Tidak ada pendaftaran guru yang menunggu.</div>';}
+function renderUsers(items){$('usersTable').innerHTML=`<table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Dibuat</th></tr></thead><tbody>${items.map(u=>`<tr><td>${esc(u.name)}${isAdminUser(u)?' <span class="pill">ADMIN</span>':''}</td><td>${esc(u.username)}</td><td>${esc(u.role)}</td><td><span class="pill ${u.status==='pending'?'pending':u.status==='rejected'?'rejected':''}">${esc(u.status)}</span></td><td>${esc(u.created_at||'-')}</td></tr>`).join('')}</tbody></table>`;}
+function renderResults(items){$('resultsTable').innerHTML=items.length?`<table><thead><tr><th>Nama</th><th>Username</th><th>Nilai</th><th>Persentase</th><th>Tanggal</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.username)}</td><td>${x.score}/${x.total}</td><td>${x.percent}%</td><td>${esc(x.submitted_at)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada hasil ujian.</div>';}
+async function decide(id,action){const label=action==='approve'?'menyetujui':'menolak';if(!confirm('Yakin ingin '+label+' pendaftaran guru ini?'))return;try{const d=await api('/admin/teachers/'+id+'/'+action,'POST',{});await refreshAll();alert(d.message)}catch(e){alert(e.message)}}
+function showTab(id){document.querySelectorAll('#dashboard .panel[id]').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+async function logout(){try{if(token)await api('/logout','POST',{});}catch{}token='';me=null;$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value='';$('loginMessage').textContent='';}
+$('serverUrl').value=localStorage.getItem('jftAdminServer')||'';
+</script>
+</body></html>

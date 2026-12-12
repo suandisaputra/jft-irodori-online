@@ -1,0 +1,33 @@
+{
+  "name": "jft-basic-a2-admin",
+  "version": "1.0.0",
+  "description": "Panel Admin Utama Windows untuk server JFT-Basic A2 di Cloudflare",
+  "main": "desktop/main.cjs",
+  "author": "MateriKu",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.3.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "id.materiku.jftbasic.admin",
+    "productName": "JFT-Basic A2 Admin",
+    "directories": { "output": "dist" },
+    "files": ["desktop/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "JFT-Basic-A2-Admin-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JFT-Basic A2 Admin"
+    }
+  }
+}
