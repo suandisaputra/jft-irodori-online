@@ -36,7 +36,7 @@ async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Arr
     {
       name: 'PBKDF2',
       salt,
-      iterations: 120000,
+      iterations: 100000,
       hash: 'SHA-256'
     },
     key,
