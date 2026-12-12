@@ -72,12 +72,30 @@ if (path === '/api/setup-admin' && req.method === 'POST') {
     catch { return json({error:'Username sudah digunakan. Pilih username lain.'},409); }
     return json({ok:true,message:'Akun siswa berhasil dibuat. Silakan login.'});
   }
-  if (path === '/api/login' && req.method === 'POST') {
-    const b=await req.json(), username=clean(b.username,40).toLowerCase(), password=String(b.password||'');
-    const user=await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(username).first();
-    if (!user || !(await verifyPassword(password,user.password_hash))) return json({error:'Username atau kata sandi salah.'},401);
-    return json(await createSession(user,env));
-  }
+ if (path === '/api/login' && req.method === 'POST') {
+  const b = await req.json();
+  const username = clean(b.username,40).toLowerCase();
+  const password = String(b.password || '');
+
+  const user = await env.DB.prepare(
+    'SELECT * FROM users WHERE username=?'
+  ).bind(username).first();
+
+  if (!user || !(await verifyPassword(password,user.password_hash)))
+    return json({error:'Username atau kata sandi salah.'},401);
+
+  const admin = await env.DB.prepare(
+    'SELECT user_id FROM admin_users WHERE user_id=?'
+  ).bind(user.id).first();
+
+  if (user.role === 'teacher' && user.status !== 'active')
+    return json({error:'Akun guru belum disetujui Admin.'},403);
+
+  const session = await createSession(user,env);
+  session.user.role = admin ? 'admin' : user.role;
+
+  return json(session);
+}
   const user=await currentUser(req,env);
   if (path === '/api/logout' && req.method === 'POST') {
     const token=req.headers.get('authorization')?.replace(/^Bearer\s+/i,''); if(token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await tokenHash(token)).run();
