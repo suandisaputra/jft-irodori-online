@@ -1,11 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174b3a">
+<title>JFT Basic A2 - Admin Utama</title>
+
+<style>
+:root {
+  --green:#174b3a;
+  --green2:#23654d;
+  --mint:#e8f3ed;
+  --bg:#f4f7f5;
+  --white:#ffffff;
+  --ink:#20312a;
+  --muted:#718078;
+  --line:#dce6df;
+  --red:#b83232;
+  --orange:#a76512;
+  --shadow:0 8px 25px rgba(20,60,42,.07);
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.login-wrap {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:linear-gradient(140deg,#123d30,#267354);
+}
+
+.login-card {
+  width:100%;
+  max-width:430px;
+  background:white;
+  border-radius:20px;
+  padding:32px;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+
+.logo {
+  width:58px;
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--mint);
+  color:var(--green);
+  border-radius:16px;
+  font-size:28px;
+  margin-bottom:20px;
+}
+
+h1,h2,h3,p { margin-top:0; }
+
+.login-card h1 {
+  font-size:25px;
+  margin-bottom:8px;
+}
+
+.subtitle {
+  color:var(--muted);
+  line-height:1.5;
+  font-size:14px;
+}
+
+.field {
+  margin-top:18px;
+}
+
+.field label {
+  display:block;
+  font-weight:bold;
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+.field input {
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  outline:none;
+  background:white;
+}
+
+.field input:focus {
+  border-color:var(--green2);
+  box-shadow:0 0 0 3px rgba(35,101,77,.1);
+}
+
+.btn {
+  border:0;
+  padding:11px 16px;
+  border-radius:9px;
+  background:var(--green);
+  color:white;
+  font-weight:bold;
+}
+
+.btn:hover { background:var(--green2); }
+
+.btn:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.btn-block {
+  width:100%;
+  margin-top:22px;
+  padding:14px;
+}
+
+.btn-light {
+  background:var(--mint);
+  color:var(--green);
+}
+
+.btn-light:hover {
+  background:#d8ebdf;
+}
+
+.btn-danger {
+  background:#fceaea;
+  color:var(--red);
+}
+
+.btn-danger:hover {
+  background:#f7dada;
+}
+
+.message {
+  margin-top:14px;
+  padding:11px;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.5;
+  display:none;
+}
+
+.message.error {
+  display:block;
+  background:#fff0f0;
+  color:#a32222;
+}
+
+.message.success {
+  display:block;
+  background:#e8f5ed;
+  color:#17603c;
+}
+
+.topbar {
+  background:var(--green);
+  color:white;
+  padding:17px 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.brand-title {
+  font-size:19px;
+  font-weight:bold;
+}
+
+.brand-sub {
+  font-size:12px;
+  opacity:.8;
+  margin-top:4px;
+}
+
+.top-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.top-right button {
+  background:rgba(255,255,255,.14);
+  color:white;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:8px;
+  padding:9px 13px;
+}
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:25px;
+}
+
+.welcome {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.welcome h2 {
+  margin-bottom:6px;
+  font-size:23px;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.small {
+  font-size:12px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:24px;
+}
+
+.stat {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:19px;
+  box-shadow:var(--shadow);
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.stat-number {
+  font-size:30px;
+  font-weight:bold;
+  margin-top:9px;
+  color:var(--green);
+}
+
+.tabs {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-bottom:18px;
+  padding-bottom:5px;
+}
+
+.tab {
+  white-space:nowrap;
+  padding:11px 16px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:white;
+  color:var(--ink);
+}
+
+.tab.active {
+  background:var(--green);
+  color:white;
+  border-color:var(--green);
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+
+.panel h3 {
+  margin-bottom:7px;
+}
+
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.table-wrap {
+  width:100%;
+  overflow-x:auto;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:600px;
+  font-size:13px;
+}
+
+th,td {
+  text-align:left;
+  padding:13px 12px;
+  border-bottom:1px solid var(--line);
+}
+
+th {
+  color:var(--muted);
+  background:#f7faf8;
+  font-weight:bold;
+}
+
+.pill {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+  background:var(--mint);
+  color:var(--green);
+}
+
+.pill.pending {
+  background:#fff3dc;
+  color:var(--orange);
+}
+
+.pill.rejected {
+  background:#fceaea;
+  color:var(--red);
+}
+
+.empty {
+  text-align:center;
+  padding:28px 12px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.teacher-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.teacher-row:last-child {
+  border-bottom:0;
+}
+
+.teacher-actions {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:25px;
+}
+
+#dashboardMessage {
+  margin-bottom:15px;
+}
+
+@media(max-width:800px) {
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .container { padding:15px; }
+  .topbar { padding:14px; }
+}
+
+@media(max-width:500px) {
+  .login-card { padding:23px; }
+  .stats { gap:9px; }
+  .stat { padding:13px; }
+  .stat-number { font-size:25px; }
+  .welcome { align-items:flex-start; flex-direction:column; }
+  .top-right { flex-direction:column; align-items:flex-end; }
+  .teacher-row { align-items:flex-start; flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HALAMAN LOGIN -->
+<section id="loginPanel" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">📚</div>
+    <h1>Admin Utama</h1>
+    <p class="subtitle">
+      JFT-Basic A2 Online Classroom<br>
+      Masuk menggunakan akun Admin utama.
+    </p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="serverUrl">Alamat Server Cloudflare</label>
+        <input id="serverUrl" type="url"
+          placeholder="https://nama-worker.workers.dev"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="username">Username Admin</label>
+        <input id="username" type="text"
+          placeholder="Username"
+          autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password"
+          placeholder="Password Admin"
+          autocomplete="current-password" required>
+      </div>
+
+      <button id="loginButton" class="btn btn-block" type="submit">
+        Masuk ke Dashboard
+      </button>
+    </form>
+
+    <div id="loginMessage" class="message"></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+  <header class="topbar">
+    <div>
+      <div class="brand-title">JFT-Basic A2</div>
+      <div class="brand-sub">ADMINISTRATOR CONTROL PANEL</div>
+    </div>
+
+    <div class="top-right">
+      <span id="adminName">Admin utama</span>
+      <button type="button" id="logoutButton">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="welcome">
+      <div>
+        <h2>Dashboard Admin</h2>
+        <div class="muted small">Pengelolaan kelas online JFT-Basic A2</div>
+      </div>
+      <button type="button" class="btn btn-light" id="refreshButton">
+        ↻ Perbarui Data
+      </button>
+    </div>
+
+    <div class="muted small" style="margin-bottom:15px">
+      Server: <span id="serverLabel"></span>
+    </div>
+
+    <div id="dashboardMessage" class="message"></div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Jumlah Siswa</div>
+        <div class="stat-number" id="studentCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Guru Aktif</div>
+        <div class="stat-number" id="teacherCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Menunggu Persetujuan</div>
+        <div class="stat-number" id="pendingCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Ujian Tercatat</div>
+        <div class="stat-number" id="examCount">0</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="overview">Ringkasan</button>
+      <button type="button" class="tab" data-tab="teachers">Pendaftaran Guru</button>
+      <button type="button" class="tab" data-tab="users">Daftar Guru</button>
+      <button type="button" class="tab" data-tab="results">Hasil Ujian</button>
+    </nav>
+
+    <section id="overview" class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Ringkasan Sistem</h3>
+          <p class="muted small">Informasi dari server online.</p>
+        </div>
+      </div>
+
+      <p>
+        Selamat datang di panel Admin utama JFT-Basic A2.
+        Dari halaman ini Anda dapat memantau statistik,
+        memeriksa pendaftaran guru, dan melihat hasil ujian.
+      </p>
+
+      <p class="muted small">
+        Server Cloudflare tetap berjalan secara online tanpa
+        mengharuskan komputer Admin menyala 24 jam.
+      </p>
+    </section>
+
+    <section id="teachers" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h3>Pendaftaran Guru</h3>
+          <p class="muted small">
+            Periksa dan setujui pendaftaran guru baru.
+          </p>
+        </div>
+      </div>
+      <div id="pendingTeachers">
+        <div class="empty">Memuat data...</div>
+      </div>
+    </section>
+
+    <section id="users" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h3>Daftar Guru</h3>
+          <p class="muted small">Daftar akun guru dan statusnya.</p>
+        </div>
+      </div>
+      <div id="usersTable">
+        <div class="empty">Memuat data...</div>
+      </div>
+    </section>
+
+    <section id="results" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h3>Hasil Ujian</h3>
+          <p class="muted small">Riwayat hasil ujian yang tersedia di server.</p>
+        </div>
+      </div>
+      <div id="resultsTable">
+        <div class="empty">Memuat data...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    JFT-Basic A2 Online Classroom • Admin Panel
+  </footer>
+</section>
+
 <script>
-let base = '', token = '', me = null;
+'use strict';
+
+let base = '';
+let token = '';
+let me = null;
+
 const $ = id => document.getElementById(id);
 
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#39;'
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   }[c]));
 }
 
@@ -14,31 +599,41 @@ function normalizeUrl(v) {
 }
 
 function message(el, text, kind = 'error') {
+  if (!el) return;
   el.className = 'message ' + kind;
   el.textContent = text;
 }
 
 async function api(path, method = 'GET', body) {
-  const r = await fetch(base + '/api' + path, {
+  if (!base) throw new Error('Alamat server belum diisi.');
+
+  const response = await fetch(base + '/api' + path, {
     method,
     headers: {
-      'content-type': 'application/json',
-      ...(token ? { authorization: 'Bearer ' + token } : {})
+      'content-type':'application/json',
+      ...(token ? {authorization:'Bearer ' + token} : {})
     },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+    ...(body !== undefined ? {body:JSON.stringify(body)} : {})
   });
 
-  let d = {};
-  try { d = await r.json(); } catch {}
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {}
 
-  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-  return d;
+  if (!response.ok) {
+    throw new Error(data.error || ('HTTP ' + response.status));
+  }
+
+  return data;
 }
 
-async function login() {
+async function login(event) {
+  if (event) event.preventDefault();
+
   const btn = $('loginButton');
   btn.disabled = true;
-  $('loginMessage').textContent = '';
+  $('loginMessage').style.display = 'none';
 
   try {
     base = normalizeUrl($('serverUrl').value);
@@ -47,124 +642,183 @@ async function login() {
       throw new Error('Alamat server harus diawali https://');
     }
 
-    const d = await api('/login', 'POST', {
-      username: $('username').value,
-      password: $('password').value
+    const data = await api('/login', 'POST', {
+      username:$('username').value.trim(),
+      password:$('password').value
     });
 
-    // Worker terbaru mengirim role admin untuk Admin utama
-    if (!d.user || d.user.role !== 'admin') {
+    if (!data.user || data.user.role !== 'admin') {
       token = '';
       throw new Error('Akun ini bukan Admin utama.');
     }
 
-    token = d.token;
-    me = d.user;
+    if (!data.token) {
+      throw new Error('Token login tidak diterima dari server.');
+    }
+
+    token = data.token;
+    me = data.user;
 
     localStorage.setItem('jftAdminServer', base);
+
     $('password').value = '';
     $('loginPanel').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
-    $('adminName').textContent = 'Admin utama • ' + me.name;
+
+    $('adminName').textContent = 'Admin utama • ' + (me.name || me.username);
     $('serverLabel').textContent = base;
 
+    showTab('overview');
     await refreshAll();
 
-  } catch (e) {
-    message($('loginMessage'), e.message);
+  } catch (error) {
+    message($('loginMessage'), error.message, 'error');
   } finally {
     btn.disabled = false;
   }
 }
 
 async function refreshAll() {
+  const refreshButton = $('refreshButton');
+  refreshButton.disabled = true;
+
   try {
-    const [summary, teachers] = await Promise.all([
+    const [summary, teacherData] = await Promise.all([
       api('/admin/summary'),
       api('/admin/teachers')
     ]);
 
-    const list = teachers.teachers || [];
+    const teachers = Array.isArray(teacherData.teachers)
+      ? teacherData.teachers
+      : [];
+
+    const results = Array.isArray(summary.results)
+      ? summary.results
+      : [];
 
     $('studentCount').textContent = summary.students ?? 0;
     $('examCount').textContent = summary.exams ?? 0;
 
-    $('teacherCount').textContent = list.filter(
-      x => x.status === 'active'
+    $('teacherCount').textContent = teachers.filter(
+      item => item.status === 'active'
     ).length;
 
-    $('pendingCount').textContent = list.filter(
-      x => x.status === 'pending'
+    $('pendingCount').textContent = teachers.filter(
+      item => item.status === 'pending'
     ).length;
 
-    renderPending(list.filter(x => x.status === 'pending'));
-    renderUsers(list);
-    renderResults(summary.results || []);
+    renderPending(teachers.filter(
+      item => item.status === 'pending'
+    ));
 
-  } catch (e) {
-    alert('Gagal memuat data: ' + e.message);
+    renderUsers(teachers);
+    renderResults(results);
 
-    if (/login|401|token/i.test(e.message)) {
+    message($('dashboardMessage'), 'Data berhasil diperbarui.', 'success');
+
+  } catch (error) {
+    message(
+      $('dashboardMessage'),
+      'Gagal memuat data: ' + error.message,
+      'error'
+    );
+
+    if (/login|401|token|unauthorized/i.test(error.message)) {
       await logout();
     }
+
+  } finally {
+    refreshButton.disabled = false;
   }
 }
 
 function renderPending(items) {
-  $('pendingTeachers').innerHTML = items.length
-    ? items.map(t => `
-      <div class="row between" style="border-bottom:1px solid var(--line);padding:12px 0">
-        <div>
-          <b>${esc(t.name)}</b>
-          <div class="muted small">@${esc(t.username)} • ID ${t.id}</div>
-        </div>
-        <div class="row">
-          <button onclick="decide(${t.id},'active')">Setujui</button>
-          <button class="danger" onclick="decide(${t.id},'rejected')">Tolak</button>
+  const target = $('pendingTeachers');
+
+  if (!items.length) {
+    target.innerHTML = '<div class="empty">Tidak ada pendaftaran guru yang menunggu persetujuan.</div>';
+    return;
+  }
+
+  target.innerHTML = items.map(teacher => `
+    <div class="teacher-row">
+      <div>
+        <b>${esc(teacher.name)}</b>
+        <div class="muted small">
+          @${esc(teacher.username)} • ID ${esc(teacher.id)}
         </div>
       </div>
-    `).join('')
-    : '<div class="empty">Tidak ada pendaftaran guru yang menunggu.</div>';
+
+      <div class="teacher-actions">
+        <button class="btn" type="button"
+          onclick="decide(${Number(teacher.id)},'active')">
+          Setujui
+        </button>
+
+        <button class="btn btn-danger" type="button"
+          onclick="decide(${Number(teacher.id)},'rejected')">
+          Tolak
+        </button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function renderUsers(items) {
-  $('usersTable').innerHTML = `
-    <p class="muted small">
-      Daftar guru. Data siswa belum disediakan oleh endpoint Worker saat ini.
-    </p>
-    <table>
-      <thead>
-        <tr>
-          <th>Nama</th>
-          <th>Username</th>
-          <th>Peran</th>
-          <th>Status</th>
-          <th>Dibuat</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${items.map(u => `
+  const target = $('usersTable');
+
+  if (!items.length) {
+    target.innerHTML = '<div class="empty">Belum ada akun guru.</div>';
+    return;
+  }
+
+  target.innerHTML = `
+    <div class="muted small" style="margin-bottom:12px">
+      Data siswa belum disediakan oleh endpoint Worker saat ini.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td>${esc(u.name)}</td>
-            <td>${esc(u.username)}</td>
-            <td>teacher</td>
-            <td>
-              <span class="pill ${
-                u.status === 'pending' ? 'pending' :
-                u.status === 'rejected' ? 'rejected' : ''
-              }">${esc(u.status)}</span>
-            </td>
-            <td>${esc(u.created_at || '-')}</td>
+            <th>Nama</th>
+            <th>Username</th>
+            <th>Peran</th>
+            <th>Status</th>
+            <th>Dibuat</th>
           </tr>
-        `).join('')}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          ${items.map(user => `
+            <tr>
+              <td>${esc(user.name)}</td>
+              <td>${esc(user.username)}</td>
+              <td>Guru</td>
+              <td>
+                <span class="pill ${
+                  user.status === 'pending' ? 'pending' :
+                  user.status === 'rejected' ? 'rejected' : ''
+                }">${esc(user.status || '-')}</span>
+              </td>
+              <td>${esc(user.created_at || '-')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
 function renderResults(items) {
-  $('resultsTable').innerHTML = items.length
-    ? `
+  const target = $('resultsTable');
+
+  if (!items.length) {
+    target.innerHTML = '<div class="empty">Belum ada hasil ujian.</div>';
+    return;
+  }
+
+  target.innerHTML = `
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -176,54 +830,66 @@ function renderResults(items) {
           </tr>
         </thead>
         <tbody>
-          ${items.map(x => `
+          ${items.map(item => `
             <tr>
-              <td>${esc(x.name)}</td>
-              <td>${esc(x.username)}</td>
-              <td>${x.score}/${x.total}</td>
-              <td>${x.percent}%</td>
-              <td>${esc(x.submitted_at)}</td>
+              <td>${esc(item.name)}</td>
+              <td>${esc(item.username)}</td>
+              <td>${esc(item.score)}/${esc(item.total)}</td>
+              <td>${esc(item.percent)}%</td>
+              <td>${esc(item.submitted_at || '-')}</td>
             </tr>
           `).join('')}
         </tbody>
       </table>
-    `
-    : '<div class="empty">Belum ada hasil ujian.</div>';
+    </div>
+  `;
 }
 
 async function decide(id, status) {
-  const label = status === 'active' ? 'menyetujui' : 'menolak';
+  const action = status === 'active' ? 'menyetujui' : 'menolak';
 
-  if (!confirm('Yakin ingin ' + label + ' pendaftaran guru ini?')) {
+  if (!confirm('Yakin ingin ' + action + ' pendaftaran guru ini?')) {
     return;
   }
 
   try {
-    const d = await api('/admin/teacher-status', 'POST', {
+    const data = await api('/admin/teacher-status', 'POST', {
       id,
       status
     });
 
+    message(
+      $('dashboardMessage'),
+      data.message || 'Status guru berhasil diperbarui.',
+      'success'
+    );
+
     await refreshAll();
-    alert(d.message);
-  } catch (e) {
-    alert('Gagal mengubah status guru: ' + e.message);
+
+  } catch (error) {
+    message(
+      $('dashboardMessage'),
+      'Gagal mengubah status guru: ' + error.message,
+      'error'
+    );
   }
 }
 
 function showTab(id) {
-  document.querySelectorAll('#dashboard .panel[id]').forEach(x => {
-    x.classList.toggle('hidden', x.id !== id);
+  document.querySelectorAll('#dashboard .panel[id]').forEach(panel => {
+    panel.classList.toggle('hidden', panel.id !== id);
   });
 
-  document.querySelectorAll('.tab').forEach(x => {
-    x.classList.toggle('active', x.dataset.tab === id);
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.tab === id);
   });
 }
 
 async function logout() {
   try {
-    if (token) await api('/logout', 'POST', {});
+    if (token) {
+      await api('/logout', 'POST', {});
+    }
   } catch {}
 
   token = '';
@@ -233,8 +899,25 @@ async function logout() {
   $('loginPanel').classList.remove('hidden');
   $('password').value = '';
   $('loginMessage').textContent = '';
+  $('loginMessage').style.display = 'none';
 }
 
-$('serverUrl').value =
-  localStorage.getItem('jftAdminServer') || '';
+$('loginForm').addEventListener('submit', login);
+
+$('logoutButton').addEventListener('click', logout);
+
+$('refreshButton').addEventListener('click', refreshAll);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => showTab(tab.dataset.tab));
+});
+
+try {
+  $('serverUrl').value = localStorage.getItem('jftAdminServer') || '';
+} catch {
+  $('serverUrl').value = '';
+}
 </script>
+
+</body>
+</html>
