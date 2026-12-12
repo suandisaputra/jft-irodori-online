@@ -498,6 +498,34 @@ async function logout(){
 }
 
 if(serverUrl) $('server').value=serverUrl;
+  window.showTab = function(name, button) {
+  const tabs = ['summary', 'classes', 'teachers', 'results'];
+
+  if (!tabs.includes(name)) return;
+
+  document.querySelectorAll('#dashboard .tab').forEach(tab => {
+    tab.classList.add('hidden');
+  });
+
+  const target = document.getElementById('tab-' + name);
+
+  if (!target) {
+    alert('Bagian ' + name + ' tidak ditemukan.');
+    return;
+  }
+
+  target.classList.remove('hidden');
+
+  document.querySelectorAll('#dashboard nav button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  if (button) button.classList.add('active');
+
+  if (name === 'classes') loadClasses();
+  if (name === 'teachers') loadTeachers();
+  if (name === 'results') loadSummary();
+};
 </script>
 </body>
 </html>
