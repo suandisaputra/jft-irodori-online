@@ -165,7 +165,7 @@ async function handle(req, env) {
     return json({ ok: true, service: 'JFT-Basic A2' });
   }
 
-  // PEMBUATAN ADMIN UTAMA
+ // PEMBUATAN ADMIN UTAMA
   if (path === '/api/setup-admin' && req.method === 'POST') {
     const b = await req.json();
 
@@ -198,13 +198,11 @@ async function handle(req, env) {
     }
 
     try {
-      // Periksa apakah username pernah tersimpan sebelumnya
       const existingUser = await env.DB.prepare(
         'SELECT id, role, status FROM users WHERE username = ?'
       ).bind(username).first();
 
       if (existingUser) {
-        // Pulihkan akun guru aktif yang tertinggal dari percobaan sebelumnya
         if (
           existingUser.role === 'teacher' &&
           existingUser.status === 'active'
@@ -224,7 +222,6 @@ async function handle(req, env) {
         }, 409);
       }
 
-      // Buat akun dan Admin dalam satu batch database
       const passwordHash = await hashPassword(password);
 
       const results = await env.DB.batch([
@@ -247,7 +244,7 @@ async function handle(req, env) {
         !results[1]?.meta?.changes
       ) {
         return json({
-          error: 'Pembuatan Admin belum berhasil. Silakan coba lagi.'
+          error: 'Pembuatan Admin belum berhasil.'
         }, 500);
       }
 
@@ -256,13 +253,14 @@ async function handle(req, env) {
         message: 'Admin utama berhasil dibuat. Silakan login.'
       });
 
-  } catch (error) {
-  console.error('Gagal membuat Admin:', error);
+    } catch (error) {
+      console.error('Gagal membuat Admin:', error);
 
-  return json({
-    error: 'DETAIL: ' + String(error?.message || error)
-  }, 500);
-}
+      return json({
+        error: 'DETAIL: ' + String(error?.message || error)
+      }, 500);
+    }
+  }
   // PENDAFTARAN GURU
   if (path === '/api/register-teacher' && req.method === 'POST') {
     const b = await req.json();
