@@ -30,17 +30,40 @@ async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null,{headers:{'access-control-allow-origin':url.origin,'access-control-allow-headers':'content-type,authorization','access-control-allow-methods':'GET,POST,DELETE'}});
   if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
   if (path === '/api/health') return json({ok:true,service:'JFT-Basic A2'});
-  if (path === '/api/setup-teacher' && req.method === 'POST') {
-    const body = await req.json();
-    if (!env.ADMIN_SETUP_KEY || body.setupKey !== env.ADMIN_SETUP_KEY) return json({error:'Kunci pengaturan tidak cocok.'},403);
-    const name=clean(body.name), username=clean(body.username,40).toLowerCase(), password=String(body.password||'');
-    if (!name || !/^[a-z0-9._-]{3,40}$/.test(username) || password.length<10) return json({error:'Isi nama, username 3-40 karakter, dan kata sandi minimal 10 karakter.'},400);
-    const exists=await env.DB.prepare('SELECT id FROM users WHERE role=\'teacher\' LIMIT 1').first();
-    if (exists) return json({error:'Akun guru utama sudah dibuat. Gunakan halaman login.'},409);
-    try { await env.DB.prepare('INSERT INTO users(name,username,password_hash,role) VALUES(?,?,?,\'teacher\')').bind(name,username,await hashPassword(password)).run(); }
-    catch { return json({error:'Username sudah digunakan.'},409); }
-    return json({ok:true,message:'Akun guru berhasil dibuat. Silakan login.'});
+if (path === '/api/setup-admin' && req.method === 'POST') {
+  const b = await req.json();
+
+  if (!env.ADMIN_SETUP_KEY || b.setupKey !== env.ADMIN_SETUP_KEY)
+    return json({error:'Kunci Admin tidak cocok.'},403);
+
+  const name = clean(b.name);
+  const username = clean(b.username,40).toLowerCase();
+  const password = String(b.password || '');
+
+  if (!name || !/^[a-z0-9._-]{3,40}$/.test(username) || password.length < 10)
+    return json({error:'Data Admin tidak valid.'},400);
+
+  const exists = await env.DB.prepare(
+    'SELECT user_id FROM admin_users LIMIT 1'
+  ).first();
+
+  if (exists) return json({error:'Admin utama sudah dibuat.'},409);
+
+  try {
+    const result = await env.DB.prepare(
+      "INSERT INTO users(name,username,password_hash,role,status) VALUES(?,?,?,'teacher','active')"
+    ).bind(name,username,await hashPassword(password)).run();
+
+    await env.DB.prepare(
+      'INSERT INTO admin_users(user_id) VALUES(?)'
+    ).bind(result.meta.last_row_id).run();
+
+  } catch(e) {
+    return json({error:'Gagal membuat Admin. Periksa username.'},409);
   }
+
+  return json({ok:true,message:'Admin utama berhasil dibuat.'});
+}
   if (path === '/api/register' && req.method === 'POST') {
     const b=await req.json(), name=clean(b.name), username=clean(b.username,40).toLowerCase(), password=String(b.password||'');
     if (!env.STUDENT_JOIN_CODE || b.joinCode !== env.STUDENT_JOIN_CODE) return json({error:'Kode kelas salah. Minta kode kepada guru.'},403);
