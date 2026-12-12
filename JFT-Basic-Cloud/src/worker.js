@@ -160,7 +160,39 @@ if (path === '/api/register' && req.method === 'POST') {
     const rows=await env.DB.prepare('SELECT id,score,total,percent,submitted_at FROM results WHERE user_id=? ORDER BY id DESC LIMIT 50').bind(user.id).all();
     return json({results:rows.results});
   }
- if (path === '/api/admin/summary' && req.method === 'GET') {
+ if (path === '/api/admin/teachers' && req.method === 'GET') {
+  const admin = await env.DB.prepare(
+    'SELECT user_id FROM admin_users WHERE user_id=?'
+  ).bind(user.id).first();
+
+  if (!admin) return json({error:'Khusus Admin.'},403);
+
+  const rows = await env.DB.prepare(
+    "SELECT id,name,username,status,created_at FROM users WHERE role='teacher' AND id NOT IN (SELECT user_id FROM admin_users) ORDER BY id DESC"
+  ).all();
+
+  return json({teachers:rows.results});
+}
+
+if (path === '/api/admin/teacher-status' && req.method === 'POST') {
+  const admin = await env.DB.prepare(
+    'SELECT user_id FROM admin_users WHERE user_id=?'
+  ).bind(user.id).first();
+
+  if (!admin) return json({error:'Khusus Admin.'},403);
+
+  const b = await req.json();
+  const status = ['active','rejected'].includes(b.status) ? b.status : null;
+
+  if (!status || !b.id) return json({error:'Data tidak valid.'},400);
+
+  await env.DB.prepare(
+    "UPDATE users SET status=? WHERE id=? AND role='teacher' AND id NOT IN (SELECT user_id FROM admin_users)"
+  ).bind(status,b.id).run();
+
+  return json({ok:true,message:'Status guru diperbarui.'});
+}
+  if (path === '/api/admin/summary' && req.method === 'GET') {
   const admin = await env.DB.prepare(
     'SELECT user_id FROM admin_users WHERE user_id=?'
   ).bind(user.id).first();
