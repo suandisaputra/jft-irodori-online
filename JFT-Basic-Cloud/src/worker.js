@@ -137,13 +137,32 @@ if (path === '/api/setup-admin' && req.method === 'POST') {
     const rows=await env.DB.prepare('SELECT id,score,total,percent,submitted_at FROM results WHERE user_id=? ORDER BY id DESC LIMIT 50').bind(user.id).all();
     return json({results:rows.results});
   }
-  if (path === '/api/admin/summary' && req.method === 'GET') {
-    if(user.role!=='teacher') return json({error:'Khusus akun guru.'},403);
-    const students=await env.DB.prepare('SELECT COUNT(*) AS count FROM users WHERE role=\'student\'').first();
-    const exams=await env.DB.prepare('SELECT COUNT(*) AS count FROM results').first();
-    const rows=await env.DB.prepare('SELECT results.id, users.name, users.username, results.score, results.total, results.percent, results.submitted_at FROM results JOIN users ON users.id=results.user_id ORDER BY results.id DESC LIMIT 200').all();
-    return json({students:students.count, exams:exams.count, results:rows.results});
-  }
+ if (path === '/api/admin/summary' && req.method === 'GET') {
+  const admin = await env.DB.prepare(
+    'SELECT user_id FROM admin_users WHERE user_id=?'
+  ).bind(user.id).first();
+
+  if (!admin && user.role !== 'teacher')
+    return json({error:'Akses ditolak.'},403);
+
+  const students = await env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM users WHERE role='student'"
+  ).first();
+
+  const exams = await env.DB.prepare(
+    'SELECT COUNT(*) AS count FROM results'
+  ).first();
+
+  const rows = await env.DB.prepare(
+    'SELECT results.id, users.name, users.username, results.score, results.total, results.percent, results.submitted_at FROM results JOIN users ON users.id=results.user_id ORDER BY results.id DESC LIMIT 200'
+  ).all();
+
+  return json({
+    students:students.count,
+    exams:exams.count,
+    results:rows.results
+  });
+}
   return json({error:'Endpoint tidak ditemukan.'},404);
 }
 export default { fetch: handle };
