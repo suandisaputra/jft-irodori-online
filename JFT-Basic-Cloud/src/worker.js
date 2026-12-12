@@ -166,7 +166,6 @@ async function handle(req, env) {
   }
 
   // PEMBUATAN ADMIN UTAMA
-  // PEMBUATAN ADMIN UTAMA
   if (path === '/api/setup-admin' && req.method === 'POST') {
     const b = await req.json();
 
@@ -257,15 +256,13 @@ async function handle(req, env) {
         message: 'Admin utama berhasil dibuat. Silakan login.'
       });
 
-    } catch (error) {
-      console.error('Gagal membuat Admin:', error);
+  } catch (error) {
+  console.error('Gagal membuat Admin:', error);
 
-      return json({
-        error: 'Pembuatan Admin gagal karena masalah database. Periksa log Cloudflare.'
-      }, 500);
-    }
-  }
-
+  return json({
+    error: 'DETAIL: ' + String(error?.message || error)
+  }, 500);
+}
   // PENDAFTARAN GURU
   if (path === '/api/register-teacher' && req.method === 'POST') {
     const b = await req.json();
