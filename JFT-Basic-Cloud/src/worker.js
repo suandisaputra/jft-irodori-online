@@ -166,6 +166,7 @@ async function handle(req, env) {
   }
 
   // PEMBUATAN ADMIN UTAMA
+  // PEMBUATAN ADMIN UTAMA
   if (path === '/api/setup-admin' && req.method === 'POST') {
     const b = await req.json();
 
@@ -187,38 +188,82 @@ async function handle(req, env) {
       }, 400);
     }
 
-    const exists = await env.DB.prepare(
+    const existsAdmin = await env.DB.prepare(
       'SELECT user_id FROM admin_users LIMIT 1'
     ).first();
 
-    if (exists) {
-      return json({ error: 'Admin utama sudah dibuat.' }, 409);
-    }
-
-    try {
-      const result = await env.DB.prepare(`
-        INSERT INTO users(name,username,password_hash,role,status)
-        VALUES(?,?,?,'teacher','active')
-      `).bind(
-        name,
-        username,
-        await hashPassword(password)
-      ).run();
-
-      await env.DB.prepare(
-        'INSERT INTO admin_users(user_id) VALUES(?)'
-      ).bind(result.meta.last_row_id).run();
-
-    } catch {
+    if (existsAdmin) {
       return json({
-        error: 'Gagal membuat Admin. Username mungkin sudah digunakan.'
+        error: 'Admin utama sudah dibuat. Silakan login.'
       }, 409);
     }
 
-    return json({
-      ok: true,
-      message: 'Admin utama berhasil dibuat. Silakan login.'
-    });
+    try {
+      // Periksa apakah username pernah tersimpan sebelumnya
+      const existingUser = await env.DB.prepare(
+        'SELECT id, role, status FROM users WHERE username = ?'
+      ).bind(username).first();
+
+      if (existingUser) {
+        // Pulihkan akun guru aktif yang tertinggal dari percobaan sebelumnya
+        if (
+          existingUser.role === 'teacher' &&
+          existingUser.status === 'active'
+        ) {
+          await env.DB.prepare(
+            'INSERT INTO admin_users(user_id) VALUES(?)'
+          ).bind(existingUser.id).run();
+
+          return json({
+            ok: true,
+            message: 'Akun Admin berhasil dipulihkan. Silakan login.'
+          });
+        }
+
+        return json({
+          error: 'Username sudah dipakai akun lain. Gunakan username berbeda.'
+        }, 409);
+      }
+
+      // Buat akun dan Admin dalam satu batch database
+      const passwordHash = await hashPassword(password);
+
+      const results = await env.DB.batch([
+        env.DB.prepare(`
+          INSERT INTO users(name,username,password_hash,role,status)
+          VALUES(?,?,?,'teacher','active')
+        `).bind(name, username, passwordHash),
+
+        env.DB.prepare(`
+          INSERT INTO admin_users(user_id)
+          SELECT id FROM users
+          WHERE username = ?
+            AND role = 'teacher'
+            AND status = 'active'
+        `).bind(username)
+      ]);
+
+      if (
+        !results[0]?.meta?.changes ||
+        !results[1]?.meta?.changes
+      ) {
+        return json({
+          error: 'Pembuatan Admin belum berhasil. Silakan coba lagi.'
+        }, 500);
+      }
+
+      return json({
+        ok: true,
+        message: 'Admin utama berhasil dibuat. Silakan login.'
+      });
+
+    } catch (error) {
+      console.error('Gagal membuat Admin:', error);
+
+      return json({
+        error: 'Pembuatan Admin gagal karena masalah database. Periksa log Cloudflare.'
+      }, 500);
+    }
   }
 
   // PENDAFTARAN GURU
