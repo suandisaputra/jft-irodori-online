@@ -1,923 +1,484 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#174b3a">
-<title>JFT Basic A2 - Admin Utama</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JFT-Basic A2 - Admin Utama</title>
 <style>
-:root {
-  --green:#174b3a;
-  --green2:#23654d;
-  --mint:#e8f3ed;
-  --bg:#f4f7f5;
-  --white:#ffffff;
-  --ink:#20312a;
-  --muted:#718078;
-  --line:#dce6df;
-  --red:#b83232;
-  --orange:#a76512;
-  --shadow:0 8px 25px rgba(20,60,42,.07);
+:root{
+  --green:#174b3a;--mint:#e8f3ed;--ink:#20312a;
+  --muted:#68766f;--line:#dce6df;--bg:#f5f8f6;
+  --red:#b42318;--white:#fff;
 }
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-}
-
-button,input {
-  font:inherit;
-}
-
-button {
-  cursor:pointer;
-}
-
-.hidden {
-  display:none !important;
-}
-
-.login-wrap {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:24px;
-  background:linear-gradient(140deg,#123d30,#267354);
-}
-
-.login-card {
-  width:100%;
-  max-width:430px;
-  background:white;
-  border-radius:20px;
-  padding:32px;
-  box-shadow:0 20px 60px rgba(0,0,0,.2);
-}
-
-.logo {
-  width:58px;
-  height:58px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:var(--mint);
-  color:var(--green);
-  border-radius:16px;
-  font-size:28px;
-  margin-bottom:20px;
-}
-
-h1,h2,h3,p { margin-top:0; }
-
-.login-card h1 {
-  font-size:25px;
-  margin-bottom:8px;
-}
-
-.subtitle {
-  color:var(--muted);
-  line-height:1.5;
-  font-size:14px;
-}
-
-.field {
-  margin-top:18px;
-}
-
-.field label {
-  display:block;
-  font-weight:bold;
-  font-size:13px;
-  margin-bottom:8px;
-}
-
-.field input {
-  width:100%;
-  padding:13px 14px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  outline:none;
-  background:white;
-}
-
-.field input:focus {
-  border-color:var(--green2);
-  box-shadow:0 0 0 3px rgba(35,101,77,.1);
-}
-
-.btn {
-  border:0;
-  padding:11px 16px;
-  border-radius:9px;
-  background:var(--green);
-  color:white;
-  font-weight:bold;
-}
-
-.btn:hover { background:var(--green2); }
-
-.btn:disabled {
-  opacity:.6;
-  cursor:wait;
-}
-
-.btn-block {
-  width:100%;
-  margin-top:22px;
-  padding:14px;
-}
-
-.btn-light {
-  background:var(--mint);
-  color:var(--green);
-}
-
-.btn-light:hover {
-  background:#d8ebdf;
-}
-
-.btn-danger {
-  background:#fceaea;
-  color:var(--red);
-}
-
-.btn-danger:hover {
-  background:#f7dada;
-}
-
-.message {
-  margin-top:14px;
-  padding:11px;
-  border-radius:9px;
-  font-size:13px;
-  line-height:1.5;
-  display:none;
-}
-
-.message.error {
-  display:block;
-  background:#fff0f0;
-  color:#a32222;
-}
-
-.message.success {
-  display:block;
-  background:#e8f5ed;
-  color:#17603c;
-}
-
-.topbar {
-  background:var(--green);
-  color:white;
-  padding:17px 25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-}
-
-.brand-title {
-  font-size:19px;
-  font-weight:bold;
-}
-
-.brand-sub {
-  font-size:12px;
-  opacity:.8;
-  margin-top:4px;
-}
-
-.top-right {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.top-right button {
-  background:rgba(255,255,255,.14);
-  color:white;
-  border:1px solid rgba(255,255,255,.25);
-  border-radius:8px;
-  padding:9px 13px;
-}
-
-.container {
-  max-width:1200px;
-  margin:auto;
-  padding:25px;
-}
-
-.welcome {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin-bottom:22px;
-}
-
-.welcome h2 {
-  margin-bottom:6px;
-  font-size:23px;
-}
-
-.muted {
-  color:var(--muted);
-}
-
-.small {
-  font-size:12px;
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:15px;
-  margin-bottom:24px;
-}
-
-.stat {
-  background:white;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:19px;
-  box-shadow:var(--shadow);
-}
-
-.stat-label {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.stat-number {
-  font-size:30px;
-  font-weight:bold;
-  margin-top:9px;
-  color:var(--green);
-}
-
-.tabs {
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  margin-bottom:18px;
-  padding-bottom:5px;
-}
-
-.tab {
-  white-space:nowrap;
-  padding:11px 16px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:white;
-  color:var(--ink);
-}
-
-.tab.active {
-  background:var(--green);
-  color:white;
-  border-color:var(--green);
-}
-
-.panel {
-  background:white;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:22px;
-  box-shadow:var(--shadow);
-  margin-bottom:18px;
-}
-
-.panel h3 {
-  margin-bottom:7px;
-}
-
-.panel-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:18px;
-}
-
-.table-wrap {
-  width:100%;
-  overflow-x:auto;
-}
-
-table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:600px;
-  font-size:13px;
-}
-
-th,td {
-  text-align:left;
-  padding:13px 12px;
-  border-bottom:1px solid var(--line);
-}
-
-th {
-  color:var(--muted);
-  background:#f7faf8;
-  font-weight:bold;
-}
-
-.pill {
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:bold;
-  background:var(--mint);
-  color:var(--green);
-}
-
-.pill.pending {
-  background:#fff3dc;
-  color:var(--orange);
-}
-
-.pill.rejected {
-  background:#fceaea;
-  color:var(--red);
-}
-
-.empty {
-  text-align:center;
-  padding:28px 12px;
-  color:var(--muted);
-  font-size:13px;
-}
-
-.teacher-row {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  padding:15px 0;
-  border-bottom:1px solid var(--line);
-}
-
-.teacher-row:last-child {
-  border-bottom:0;
-}
-
-.teacher-actions {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-}
-
-.footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  padding:25px;
-}
-
-#dashboardMessage {
-  margin-bottom:15px;
-}
-
-@media(max-width:800px) {
-  .stats { grid-template-columns:repeat(2,1fr); }
-  .container { padding:15px; }
-  .topbar { padding:14px; }
-}
-
-@media(max-width:500px) {
-  .login-card { padding:23px; }
-  .stats { gap:9px; }
-  .stat { padding:13px; }
-  .stat-number { font-size:25px; }
-  .welcome { align-items:flex-start; flex-direction:column; }
-  .top-right { flex-direction:column; align-items:flex-end; }
-  .teacher-row { align-items:flex-start; flex-direction:column; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:Arial,sans-serif}
+header{background:var(--green);color:white;padding:22px 25px}
+header h1{margin:5px 0;font-size:23px}
+header p{margin:0;color:#d6e8df;font-size:13px}
+main{max-width:1100px;margin:25px auto;padding:0 16px}
+.panel,.card{background:white;border:1px solid var(--line);
+border-radius:13px;padding:20px;margin-bottom:17px}
+.login{max-width:450px;margin:55px auto}
+h2{font-size:19px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--line);
+border-radius:8px;font-size:14px;background:white}
+button{border:0;border-radius:8px;padding:11px 15px;
+background:var(--green);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#e8f3ed;color:var(--green)}
+button.danger{background:#fff0ef;color:var(--red)}
+button.small{padding:7px 10px;font-size:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{background:#e7eee9;color:var(--green)}
+nav button.active{background:var(--green);color:white}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--mint);padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:28px;margin-top:8px}
+.muted{color:var(--muted);font-size:13px}
+.message{padding:11px;border-radius:8px;margin:12px 0;font-size:13px}
+.message.error{background:#fff0ef;color:var(--red)}
+.message.success{background:var(--mint);color:var(--green)}
+.hidden{display:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{background:#f5f8f6}
+.code{font-size:19px;font-weight:bold;letter-spacing:2px;
+color:var(--green);background:var(--mint);padding:9px 12px;
+border-radius:7px;display:inline-block}
+.class-row{border:1px solid var(--line);border-radius:10px;
+padding:15px;margin:12px 0}
+.class-head{display:flex;justify-content:space-between;
+align-items:center;gap:12px;flex-wrap:wrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.topline{display:flex;justify-content:space-between;
+align-items:center;gap:10px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){
+ header{padding:18px}
+ .panel{padding:15px}
+ th,td{padding:9px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- HALAMAN LOGIN -->
-<section id="loginPanel" class="login-wrap">
-  <div class="login-card">
-    <div class="logo">📚</div>
-    <h1>Admin Utama</h1>
-    <p class="subtitle">
-      JFT-Basic A2 Online Classroom<br>
-      Masuk menggunakan akun Admin utama.
-    </p>
+<header>
+  <small>ADMINISTRATOR • JFT-BASIC A2</small>
+  <h1>Panel Admin Utama</h1>
+  <p>Pengelolaan kelas, guru, siswa, dan hasil ujian</p>
+</header>
 
-    <form id="loginForm">
-      <div class="field">
-        <label for="serverUrl">Alamat Server Cloudflare</label>
-        <input id="serverUrl" type="url"
-          placeholder="https://nama-worker.workers.dev"
-          required>
-      </div>
+<main>
+  <section id="loginPanel" class="panel login">
+    <h2>Login Admin</h2>
+    <p class="muted">Masukkan alamat server Cloudflare Worker dan akun Admin.</p>
 
-      <div class="field">
-        <label for="username">Username Admin</label>
-        <input id="username" type="text"
-          placeholder="Username"
-          autocomplete="username" required>
-      </div>
+    <label>Alamat server</label>
+    <input id="server" placeholder="https://nama-worker.workers.dev">
 
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" type="password"
-          placeholder="Password Admin"
-          autocomplete="current-password" required>
-      </div>
+    <label>Username Admin</label>
+    <input id="username" autocomplete="username">
 
-      <button id="loginButton" class="btn btn-block" type="submit">
-        Masuk ke Dashboard
-      </button>
-    </form>
+    <label>Kata sandi</label>
+    <input id="password" type="password" autocomplete="current-password">
 
-    <div id="loginMessage" class="message"></div>
-  </div>
-</section>
+    <div id="loginMessage"></div>
+    <button id="loginButton" onclick="login()" style="width:100%;margin-top:15px">
+      Masuk sebagai Admin
+    </button>
+  </section>
 
-<!-- DASHBOARD -->
-<section id="dashboard" class="hidden">
-
-  <header class="topbar">
-    <div>
-      <div class="brand-title">JFT-Basic A2</div>
-      <div class="brand-sub">ADMINISTRATOR CONTROL PANEL</div>
-    </div>
-
-    <div class="top-right">
-      <span id="adminName">Admin utama</span>
-      <button type="button" id="logoutButton">Keluar</button>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <div class="welcome">
+  <section id="dashboard" class="hidden">
+    <div class="panel topline">
       <div>
-        <h2>Dashboard Admin</h2>
-        <div class="muted small">Pengelolaan kelas online JFT-Basic A2</div>
+        <strong id="adminName">Admin</strong>
+        <div class="muted">Panel pengelolaan JFT-Basic A2</div>
       </div>
-      <button type="button" class="btn btn-light" id="refreshButton">
-        ↻ Perbarui Data
-      </button>
+      <button class="danger" onclick="logout()">Keluar</button>
     </div>
 
-    <div class="muted small" style="margin-bottom:15px">
-      Server: <span id="serverLabel"></span>
-    </div>
-
-    <div id="dashboardMessage" class="message"></div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">Jumlah Siswa</div>
-        <div class="stat-number" id="studentCount">0</div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Guru Aktif</div>
-        <div class="stat-number" id="teacherCount">0</div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Menunggu Persetujuan</div>
-        <div class="stat-number" id="pendingCount">0</div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Ujian Tercatat</div>
-        <div class="stat-number" id="examCount">0</div>
-      </div>
-    </div>
-
-    <nav class="tabs">
-      <button type="button" class="tab active" data-tab="overview">Ringkasan</button>
-      <button type="button" class="tab" data-tab="teachers">Pendaftaran Guru</button>
-      <button type="button" class="tab" data-tab="users">Daftar Guru</button>
-      <button type="button" class="tab" data-tab="results">Hasil Ujian</button>
+    <nav>
+      <button class="active" data-tab="summary" onclick="showTab('summary',this)">Ringkasan</button>
+      <button data-tab="classes" onclick="showTab('classes',this)">Kelola Kelas</button>
+      <button data-tab="teachers" onclick="showTab('teachers',this)">Pendaftaran Guru</button>
+      <button data-tab="results" onclick="showTab('results',this)">Hasil Ujian</button>
     </nav>
 
-    <section id="overview" class="panel">
-      <div class="panel-head">
-        <div>
-          <h3>Ringkasan Sistem</h3>
-          <p class="muted small">Informasi dari server online.</p>
+    <section id="tab-summary" class="tab">
+      <div class="panel">
+        <div class="topline">
+          <h2>Ringkasan Sistem</h2>
+          <button class="secondary" onclick="refreshAll()">Muat ulang</button>
+        </div>
+        <div class="stats">
+          <div class="stat">Jumlah siswa<strong id="studentCount">0</strong></div>
+          <div class="stat">Jumlah ujian<strong id="examCount">0</strong></div>
+          <div class="stat">Jumlah kelas<strong id="classCount">0</strong></div>
+          <div class="stat">Pendaftaran guru<strong id="teacherCount">0</strong></div>
         </div>
       </div>
-
-      <p>
-        Selamat datang di panel Admin utama JFT-Basic A2.
-        Dari halaman ini Anda dapat memantau statistik,
-        memeriksa pendaftaran guru, dan melihat hasil ujian.
-      </p>
-
-      <p class="muted small">
-        Server Cloudflare tetap berjalan secara online tanpa
-        mengharuskan komputer Admin menyala 24 jam.
-      </p>
-    </section>
-
-    <section id="teachers" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h3>Pendaftaran Guru</h3>
-          <p class="muted small">
-            Periksa dan setujui pendaftaran guru baru.
-          </p>
-        </div>
-      </div>
-      <div id="pendingTeachers">
-        <div class="empty">Memuat data...</div>
+      <div class="panel">
+        <h3>Informasi</h3>
+        <p class="muted">
+          Pembuatan kelas dan kode kelas hanya dapat dilakukan oleh Admin Utama.
+          Siswa menggunakan kode kelas saat mendaftar. Guru harus menunggu persetujuan Admin.
+        </p>
       </div>
     </section>
 
-    <section id="users" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h3>Daftar Guru</h3>
-          <p class="muted small">Daftar akun guru dan statusnya.</p>
-        </div>
+    <section id="tab-classes" class="tab hidden">
+      <div class="panel">
+        <h2>Buat Kelas Baru</h2>
+        <p class="muted">Isi nama kelas. Sistem akan membuat kode kelas secara otomatis.</p>
+        <label>Nama kelas</label>
+        <input id="className" placeholder="Contoh: JFT A2 Angkatan 1">
+        <div id="classMessage"></div>
+        <button onclick="createClass()">+ Buat Kelas</button>
       </div>
-      <div id="usersTable">
-        <div class="empty">Memuat data...</div>
+
+      <div class="panel">
+        <div class="topline">
+          <h2>Daftar Kelas</h2>
+          <button class="secondary" onclick="loadClasses()">Muat ulang</button>
+        </div>
+        <div id="classList" class="muted">Memuat daftar kelas...</div>
+      </div>
+
+      <div id="studentPanel" class="panel hidden">
+        <div class="topline">
+          <h2 id="studentTitle">Daftar Siswa</h2>
+          <button class="secondary" onclick="closeStudents()">Tutup</button>
+        </div>
+        <div id="studentList"></div>
       </div>
     </section>
 
-    <section id="results" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h3>Hasil Ujian</h3>
-          <p class="muted small">Riwayat hasil ujian yang tersedia di server.</p>
+    <section id="tab-teachers" class="tab hidden">
+      <div class="panel">
+        <div class="topline">
+          <h2>Pendaftaran Guru</h2>
+          <button class="secondary" onclick="loadTeachers()">Muat ulang</button>
         </div>
-      </div>
-      <div id="resultsTable">
-        <div class="empty">Memuat data...</div>
+        <div id="teacherList" class="muted">Memuat data guru...</div>
       </div>
     </section>
 
-  </main>
+    <section id="tab-results" class="tab hidden">
+      <div class="panel">
+        <div class="topline">
+          <h2>Hasil Ujian</h2>
+          <button class="secondary" onclick="loadSummary()">Muat ulang</button>
+        </div>
+        <div id="resultList" class="muted">Memuat hasil ujian...</div>
+      </div>
+    </section>
+  </section>
+</main>
 
-  <footer class="footer">
-    JFT-Basic A2 Online Classroom • Admin Panel
-  </footer>
-</section>
+<footer>JFT-Basic A2 • Panel Admin Utama</footer>
 
 <script>
-'use strict';
-
-let base = '';
-let token = '';
-let me = null;
+let serverUrl = localStorage.getItem('jftAdminServer') || '';
+let authToken = '';
+let currentAdmin = null;
 
 const $ = id => document.getElementById(id);
 
-function esc(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+$('server').value = serverUrl;
+
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
 
-function normalizeUrl(v) {
-  return String(v || '').trim().replace(/\/+$/, '');
+function showMessage(id,message,type='error'){
+  $(id).innerHTML = message
+    ? `<div class="message ${type}">${escapeHTML(message)}</div>`
+    : '';
 }
 
-function message(el, text, kind = 'error') {
-  if (!el) return;
-  el.className = 'message ' + kind;
-  el.textContent = text;
+function normalizeServer(value){
+  return String(value || '').trim().replace(/\/+$/,'').replace(/\/api$/i,'');
 }
 
-async function api(path, method = 'GET', body) {
-  if (!base) throw new Error('Alamat server belum diisi.');
-
-  const response = await fetch(base + '/api' + path, {
-    method,
-    headers: {
-      'content-type':'application/json',
-      ...(token ? {authorization:'Bearer ' + token} : {})
+async function api(path, options={}){
+  const response = await fetch(serverUrl + '/api' + path,{
+    method:options.method || 'GET',
+    headers:{
+      'Content-Type':'application/json',
+      ...(authToken ? {Authorization:'Bearer '+authToken} : {})
     },
-    ...(body !== undefined ? {body:JSON.stringify(body)} : {})
+    ...(options.body ? {body:JSON.stringify(options.body)} : {})
   });
 
-  let data = {};
-  try {
-    data = await response.json();
-  } catch {}
+  let data;
+  try{data=await response.json();}
+  catch{throw new Error('Server memberikan jawaban yang tidak valid.');}
 
-  if (!response.ok) {
-    throw new Error(data.error || ('HTTP ' + response.status));
-  }
-
+  if(!response.ok) throw new Error(data.error || 'Permintaan gagal.');
   return data;
 }
 
-async function login(event) {
-  if (event) event.preventDefault();
+async function login(){
+  serverUrl=normalizeServer($('server').value);
+  const username=$('username').value.trim();
+  const password=$('password').value;
 
-  const btn = $('loginButton');
-  btn.disabled = true;
-  $('loginMessage').style.display = 'none';
+  if(!serverUrl || !/^https?:\/\//i.test(serverUrl)){
+    showMessage('loginMessage','Masukkan alamat server yang benar.');
+    return;
+  }
 
-  try {
-    base = normalizeUrl($('serverUrl').value);
+  if(!username || !password){
+    showMessage('loginMessage','Username dan kata sandi wajib diisi.');
+    return;
+  }
 
-    if (!/^https:\/\//i.test(base)) {
-      throw new Error('Alamat server harus diawali https://');
-    }
+  $('loginButton').disabled=true;
+  $('loginButton').textContent='Memeriksa akun...';
+  showMessage('loginMessage','');
 
-    const data = await api('/login', 'POST', {
-      username:$('username').value.trim(),
-      password:$('password').value
+  try{
+    const data=await api('/login',{
+      method:'POST',
+      body:{username,password}
     });
 
-    if (!data.user || data.user.role !== 'admin') {
-      token = '';
-      throw new Error('Akun ini bukan Admin utama.');
+    if(data.user?.role!=='admin'){
+      authToken='';
+      throw new Error('Akun ini bukan Admin Utama.');
     }
 
-    if (!data.token) {
-      throw new Error('Token login tidak diterima dari server.');
-    }
+    authToken=data.token;
+    currentAdmin=data.user;
+    localStorage.setItem('jftAdminServer',serverUrl);
 
-    token = data.token;
-    me = data.user;
-
-    localStorage.setItem('jftAdminServer', base);
-
-    $('password').value = '';
+    $('adminName').textContent=data.user.name || 'Admin';
     $('loginPanel').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
 
-    $('adminName').textContent = 'Admin utama • ' + (me.name || me.username);
-    $('serverLabel').textContent = base;
-
-    showTab('overview');
     await refreshAll();
-
-  } catch (error) {
-    message($('loginMessage'), error.message, 'error');
-  } finally {
-    btn.disabled = false;
+  }catch(error){
+    showMessage('loginMessage',error.message);
+  }finally{
+    $('loginButton').disabled=false;
+    $('loginButton').textContent='Masuk sebagai Admin';
   }
 }
 
-async function refreshAll() {
-  const refreshButton = $('refreshButton');
-  refreshButton.disabled = true;
+function showTab(name,button){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.add('hidden'));
+  $('tab-'+name).classList.remove('hidden');
 
-  try {
-    const [summary, teacherData] = await Promise.all([
-      api('/admin/summary'),
-      api('/admin/teachers')
-    ]);
+  document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active'));
+  if(button) button.classList.add('active');
 
-    const teachers = Array.isArray(teacherData.teachers)
-      ? teacherData.teachers
-      : [];
+  if(name==='classes') loadClasses();
+  if(name==='teachers') loadTeachers();
+  if(name==='results') loadSummary();
+}
 
-    const results = Array.isArray(summary.results)
-      ? summary.results
-      : [];
+async function refreshAll(){
+  await Promise.allSettled([
+    loadSummary(),
+    loadClasses(),
+    loadTeachers()
+  ]);
+}
 
-    $('studentCount').textContent = summary.students ?? 0;
-    $('examCount').textContent = summary.exams ?? 0;
+async function loadSummary(){
+  try{
+    const data=await api('/admin/summary');
+    $('studentCount').textContent=data.students ?? 0;
+    $('examCount').textContent=data.exams ?? 0;
 
-    $('teacherCount').textContent = teachers.filter(
-      item => item.status === 'active'
-    ).length;
+    const results=data.results || [];
+    if(!results.length){
+      $('resultList').innerHTML='<p class="muted">Belum ada hasil ujian.</p>';
+    }else{
+      $('resultList').innerHTML=`
+        <div class="table-wrap"><table>
+        <thead><tr><th>Nama</th><th>Username</th><th>Nilai</th><th>Persentase</th><th>Tanggal</th></tr></thead>
+        <tbody>${results.map(r=>`
+          <tr>
+            <td>${escapeHTML(r.name)}</td>
+            <td>${escapeHTML(r.username)}</td>
+            <td>${escapeHTML(r.score)}/${escapeHTML(r.total)}</td>
+            <td>${escapeHTML(r.percent)}%</td>
+            <td>${escapeHTML(r.submitted_at)}</td>
+          </tr>`).join('')}
+        </tbody></table></div>`;
+    }
+  }catch(error){
+    $('resultList').textContent=error.message;
+  }
+}
 
-    $('pendingCount').textContent = teachers.filter(
-      item => item.status === 'pending'
-    ).length;
+async function loadClasses(){
+  try{
+    const data=await api('/admin/classes');
+    const classes=data.classes || [];
+    $('classCount').textContent=classes.length;
 
-    renderPending(teachers.filter(
-      item => item.status === 'pending'
-    ));
-
-    renderUsers(teachers);
-    renderResults(results);
-
-    message($('dashboardMessage'), 'Data berhasil diperbarui.', 'success');
-
-  } catch (error) {
-    message(
-      $('dashboardMessage'),
-      'Gagal memuat data: ' + error.message,
-      'error'
-    );
-
-    if (/login|401|token|unauthorized/i.test(error.message)) {
-      await logout();
+    if(!classes.length){
+      $('classList').innerHTML='<p>Belum ada kelas. Silakan buat kelas pertama.</p>';
+      return;
     }
 
-  } finally {
-    refreshButton.disabled = false;
-  }
-}
-
-function renderPending(items) {
-  const target = $('pendingTeachers');
-
-  if (!items.length) {
-    target.innerHTML = '<div class="empty">Tidak ada pendaftaran guru yang menunggu persetujuan.</div>';
-    return;
-  }
-
-  target.innerHTML = items.map(teacher => `
-    <div class="teacher-row">
-      <div>
-        <b>${esc(teacher.name)}</b>
-        <div class="muted small">
-          @${esc(teacher.username)} • ID ${esc(teacher.id)}
+    $('classList').innerHTML=classes.map(c=>`
+      <div class="class-row">
+        <div class="class-head">
+          <div>
+            <strong>${escapeHTML(c.name)}</strong>
+            <p class="muted">Jumlah siswa: ${escapeHTML(c.student_count)} • Status: ${escapeHTML(c.status)}</p>
+          </div>
+          <div class="actions">
+            <button class="small secondary" onclick="copyCode('${escapeHTML(c.code)}')">Salin kode</button>
+            <button class="small" onclick="openStudents(${Number(c.id)})">Lihat siswa</button>
+          </div>
         </div>
+        <p class="muted">Kode pendaftaran siswa</p>
+        <span class="code">${escapeHTML(c.code)}</span>
       </div>
-
-      <div class="teacher-actions">
-        <button class="btn" type="button"
-          onclick="decide(${Number(teacher.id)},'active')">
-          Setujui
-        </button>
-
-        <button class="btn btn-danger" type="button"
-          onclick="decide(${Number(teacher.id)},'rejected')">
-          Tolak
-        </button>
-      </div>
-    </div>
-  `).join('');
+    `).join('');
+  }catch(error){
+    $('classList').textContent=error.message;
+  }
 }
 
-function renderUsers(items) {
-  const target = $('usersTable');
+async function createClass(){
+  const name=$('className').value.trim();
 
-  if (!items.length) {
-    target.innerHTML = '<div class="empty">Belum ada akun guru.</div>';
+  if(!name){
+    showMessage('classMessage','Masukkan nama kelas terlebih dahulu.');
     return;
   }
 
-  target.innerHTML = `
-    <div class="muted small" style="margin-bottom:12px">
-      Data siswa belum disediakan oleh endpoint Worker saat ini.
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nama</th>
-            <th>Username</th>
-            <th>Peran</th>
-            <th>Status</th>
-            <th>Dibuat</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${items.map(user => `
-            <tr>
-              <td>${esc(user.name)}</td>
-              <td>${esc(user.username)}</td>
-              <td>Guru</td>
-              <td>
-                <span class="pill ${
-                  user.status === 'pending' ? 'pending' :
-                  user.status === 'rejected' ? 'rejected' : ''
-                }">${esc(user.status || '-')}</span>
-              </td>
-              <td>${esc(user.created_at || '-')}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-function renderResults(items) {
-  const target = $('resultsTable');
-
-  if (!items.length) {
-    target.innerHTML = '<div class="empty">Belum ada hasil ujian.</div>';
-    return;
-  }
-
-  target.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nama</th>
-            <th>Username</th>
-            <th>Nilai</th>
-            <th>Persentase</th>
-            <th>Tanggal</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${items.map(item => `
-            <tr>
-              <td>${esc(item.name)}</td>
-              <td>${esc(item.username)}</td>
-              <td>${esc(item.score)}/${esc(item.total)}</td>
-              <td>${esc(item.percent)}%</td>
-              <td>${esc(item.submitted_at || '-')}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-async function decide(id, status) {
-  const action = status === 'active' ? 'menyetujui' : 'menolak';
-
-  if (!confirm('Yakin ingin ' + action + ' pendaftaran guru ini?')) {
-    return;
-  }
-
-  try {
-    const data = await api('/admin/teacher-status', 'POST', {
-      id,
-      status
+  try{
+    const data=await api('/admin/classes',{
+      method:'POST',
+      body:{name}
     });
 
-    message(
-      $('dashboardMessage'),
-      data.message || 'Status guru berhasil diperbarui.',
-      'success'
-    );
+    $('className').value='';
+    showMessage('classMessage',
+      `Kelas berhasil dibuat. Kode: ${data.class.code}`,'success');
 
-    await refreshAll();
-
-  } catch (error) {
-    message(
-      $('dashboardMessage'),
-      'Gagal mengubah status guru: ' + error.message,
-      'error'
-    );
+    await loadClasses();
+  }catch(error){
+    showMessage('classMessage',error.message);
   }
 }
 
-function showTab(id) {
-  document.querySelectorAll('#dashboard .panel[id]').forEach(panel => {
-    panel.classList.toggle('hidden', panel.id !== id);
-  });
-
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.classList.toggle('active', tab.dataset.tab === id);
-  });
+async function copyCode(code){
+  try{
+    await navigator.clipboard.writeText(code);
+    alert('Kode kelas berhasil disalin: '+code);
+  }catch{
+    prompt('Salin kode kelas ini:',code);
+  }
 }
 
-async function logout() {
-  try {
-    if (token) {
-      await api('/logout', 'POST', {});
+async function openStudents(classId){
+  $('studentPanel').classList.remove('hidden');
+  $('studentTitle').textContent='Daftar Siswa';
+  $('studentList').textContent='Memuat data siswa...';
+
+  try{
+    const data=await api('/admin/class-students?classId='+encodeURIComponent(classId));
+    $('studentTitle').textContent='Siswa: '+data.class.name;
+
+    const students=data.students || [];
+    if(!students.length){
+      $('studentList').innerHTML='<p class="muted">Belum ada siswa di kelas ini.</p>';
+      return;
     }
-  } catch {}
 
-  token = '';
-  me = null;
+    $('studentList').innerHTML=`
+      <div class="table-wrap"><table>
+      <thead><tr><th>No.</th><th>Nama siswa</th><th>Username</th><th>Tanggal bergabung</th></tr></thead>
+      <tbody>${students.map((s,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td>${escapeHTML(s.name)}</td>
+          <td>${escapeHTML(s.username)}</td>
+          <td>${escapeHTML(s.joined_at)}</td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }catch(error){
+    $('studentList').textContent=error.message;
+  }
+}
 
+function closeStudents(){
+  $('studentPanel').classList.add('hidden');
+}
+
+async function loadTeachers(){
+  try{
+    const data=await api('/admin/teachers');
+    const teachers=data.teachers || [];
+    $('teacherCount').textContent=teachers.filter(t=>t.status==='pending').length;
+
+    if(!teachers.length){
+      $('teacherList').innerHTML='<p>Belum ada pendaftaran guru.</p>';
+      return;
+    }
+
+    $('teacherList').innerHTML=`
+      <div class="table-wrap"><table>
+      <thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Tindakan</th></tr></thead>
+      <tbody>${teachers.map(t=>`
+        <tr>
+          <td>${escapeHTML(t.name)}</td>
+          <td>${escapeHTML(t.username)}</td>
+          <td>${escapeHTML(t.status)}</td>
+          <td>
+            ${t.status==='pending'?`
+              <div class="actions">
+                <button class="small" onclick="teacherStatus(${Number(t.id)},'active')">Setujui</button>
+                <button class="small danger" onclick="teacherStatus(${Number(t.id)},'rejected')">Tolak</button>
+              </div>`:'-'}
+          </td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }catch(error){
+    $('teacherList').textContent=error.message;
+  }
+}
+
+async function teacherStatus(id,status){
+  const action=status==='active'?'menyetujui':'menolak';
+  if(!confirm('Yakin ingin '+action+' pendaftaran guru ini?')) return;
+
+  try{
+    const data=await api('/admin/teacher-status',{
+      method:'POST',
+      body:{id,status}
+    });
+    alert(data.message || 'Status guru diperbarui.');
+    await loadTeachers();
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function logout(){
+  try{await api('/logout',{method:'POST'});}catch{}
+  authToken='';
+  currentAdmin=null;
   $('dashboard').classList.add('hidden');
   $('loginPanel').classList.remove('hidden');
-  $('password').value = '';
-  $('loginMessage').textContent = '';
-  $('loginMessage').style.display = 'none';
+  $('password').value='';
+  showMessage('loginMessage','');
 }
 
-$('loginForm').addEventListener('submit', login);
-
-$('logoutButton').addEventListener('click', logout);
-
-$('refreshButton').addEventListener('click', refreshAll);
-
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => showTab(tab.dataset.tab));
-});
-
-try {
-  $('serverUrl').value = localStorage.getItem('jftAdminServer') || '';
-} catch {
-  $('serverUrl').value = '';
-}
+if(serverUrl) $('server').value=serverUrl;
 </script>
-
 </body>
 </html>
