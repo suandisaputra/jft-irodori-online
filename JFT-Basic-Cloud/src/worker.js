@@ -17,7 +17,21 @@ async function tokenHash(token) { return enc(await crypto.subtle.digest('SHA-256
 async function currentUser(req, env) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i,'');
   if (!token) return null;
-  return await env.DB.prepare(`SELECT users.id, users.name, users.username, users.role FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?`).bind(await tokenHash(token), Math.floor(Date.now()/1000)).first();
+
+  return await env.DB.prepare(`
+    SELECT users.id, users.name, users.username,
+    CASE
+      WHEN admin_users.user_id IS NOT NULL THEN 'admin'
+      ELSE users.role
+    END AS role
+    FROM sessions
+    JOIN users ON users.id=sessions.user_id
+    LEFT JOIN admin_users ON admin_users.user_id=users.id
+    WHERE sessions.token_hash=? AND sessions.expires_at>?
+  `).bind(
+    await tokenHash(token),
+    Math.floor(Date.now()/1000)
+  ).first();
 }
 async function createSession(user, env) {
   const token = enc(crypto.getRandomValues(new Uint8Array(32)));
